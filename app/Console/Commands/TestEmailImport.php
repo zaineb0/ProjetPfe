@@ -9,6 +9,9 @@ use App\Services\MailboxService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Str;
 
+/**
+ * Role: Simulates incoming emails to test ticket creation logic without requiring an active mail server connection.
+ */
 class TestEmailImport extends Command
 {
     protected $signature = 'tickets:test-mock-email {email} {--name=Test User} {--subject=Support Request} {--body=This is a test body.}';

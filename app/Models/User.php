@@ -11,6 +11,9 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * Role: Represents a system user with specific roles (Client, Technician, Manager) and handles authentication.
+ */
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
@@ -80,7 +83,7 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function hasVerifiedEmail()
     {
-        if (in_array(strtolower($this->role), ['technician', 'manager', 'admin'])) {
+        if (in_array(strtolower($this->role), ['technician', 'manager'])) {
             return true;
         }
 
@@ -94,8 +97,8 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     public function sendEmailVerificationNotification()
     {
-        // Skip verification for technicians, managers, and admins
-        if (in_array(strtolower($this->role), ['technician', 'manager', 'admin'])) {
+        // Skip verification for technicians and managers
+        if (in_array(strtolower($this->role), ['technician', 'manager'])) {
             return;
         }
 

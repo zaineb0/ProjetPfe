@@ -7,6 +7,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Role: Sends alerts via email and database when a new ticket is submitted to the system.
+ */
 class NewTicketNotification extends Notification
 {
     use Queueable;

@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 
+/**
+ * Role: Represents a file attachment linked to a Ticket or TicketMessage.
+ */
 class Attachment extends Model
 {
     use HasFactory;

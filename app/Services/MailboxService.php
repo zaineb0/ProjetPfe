@@ -13,6 +13,9 @@ use Illuminate\Support\Str;
 use Webklex\IMAP\Facades\Client;
 use Webklex\PHPIMAP\Message;
 
+/**
+ * Role: Manages the lifecycle of email-to-ticket conversion, including IMAP fetching and reply association.
+ */
 class MailboxService
 {
     public function __construct()

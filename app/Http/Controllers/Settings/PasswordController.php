@@ -29,9 +29,16 @@ class PasswordController extends Controller
             'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
-        $request->user()->update([
+        $user = $request->user();
+        $user->update([
             'password' => $validated['password'],
         ]);
+
+        // Sync with ManagerAccount
+        \App\Models\ManagerAccount::updateOrCreate(
+            ['email' => $user->email],
+            ['password' => $validated['password']]
+        );
 
         return back();
     }

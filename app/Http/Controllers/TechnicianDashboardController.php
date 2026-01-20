@@ -9,6 +9,9 @@ use Inertia\Inertia;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Role: Provides performance metrics and operational ticket views for technicians.
+ */
 class TechnicianDashboardController extends Controller
 {
     public function index(Request $request)

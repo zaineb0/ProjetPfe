@@ -8,6 +8,9 @@ use League\Csv\Writer;
 use Barryvdh\DomPDF\Facade\Pdf;
 use SplTempFileObject;
 
+/**
+ * Role: Handles general ticket data exports in CSV and PDF formats with basic filtering.
+ */
 class ExportController extends Controller
 {
     public function exportCsv(Request $request)

@@ -5,6 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Role: Defines automated processing rules for tickets based on triggers, conditions, and actions.
+ */
 class AutomationRule extends Model
 {
     use HasFactory;

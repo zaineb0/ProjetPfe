@@ -13,6 +13,9 @@ use Inertia\Inertia;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 
+/**
+ * Role: Configures Laravel Fortify for authentication flows, including custom IMAP login and view rendering.
+ */
 class FortifyServiceProvider extends ServiceProvider
 {
     /**

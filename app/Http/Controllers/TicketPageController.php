@@ -8,14 +8,19 @@ use App\Http\Requests\StoreTicketRequest;
 use App\Models\User;
 use App\Notifications\NewTicketNotification;
 use App\Models\TicketActivity;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
+/**
+ * Role: Manages the full lifecycle of tickets via the web interface, including creation, assignment, and messaging.
+ */
 class TicketPageController extends Controller
 {
     public function index(Request $request)
     {
         $user = $request->user();
+        Log::info('TicketPageController index reached. User: ' . $user->email);
         $query = Ticket::with(['creator', 'category', 'company', 'assignedTo']);
 
         // Role based filtering
@@ -79,7 +84,7 @@ class TicketPageController extends Controller
             'ticket' => $ticket
         ];
 
-        if (in_array(auth()->user()->role, ['manager', 'admin'])) {
+        if (auth()->user()->role === 'manager') {
             $data['technicians'] = User::where('role', 'technician')->get();
             $data['categories'] = Category::all();
         }
@@ -210,7 +215,7 @@ class TicketPageController extends Controller
         }
 
         // SLA Tracking
-        if (in_array($request->user()->role, ['technician', 'manager', 'admin']) && is_null($ticket->first_responded_at)) {
+        if (in_array($request->user()->role, ['technician', 'manager']) && is_null($ticket->first_responded_at)) {
             $ticket->first_responded_at = now();
             // Check if response was in time
             if ($ticket->response_due_at && $ticket->first_responded_at <= $ticket->response_due_at) {
@@ -281,8 +286,8 @@ class TicketPageController extends Controller
 
     public function updateStatus(Request $request, Ticket $ticket)
     {
-        // Allow Managers/Admins OR the assigned Technician
-        if (!in_array(auth()->user()->role, ['manager', 'admin'])) {
+        // Allow Managers OR the assigned Technician
+        if (auth()->user()->role !== 'manager') {
             // Allow any technician to update status (Shared Inbox)
             if (auth()->user()->role !== 'technician') {
                 abort(403, 'Unauthorized action.');
@@ -369,7 +374,7 @@ class TicketPageController extends Controller
 
     protected function authorizeManager()
     {
-        if (!in_array(auth()->user()->role, ['manager', 'admin'])) {
+        if (auth()->user()->role !== 'manager') {
             abort(403, 'Unauthorized action.');
         }
     }

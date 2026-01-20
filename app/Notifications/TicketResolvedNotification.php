@@ -7,6 +7,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Role: Notifies clients when their support ticket has been marked as resolved by a technician.
+ */
 class TicketResolvedNotification extends Notification
 {
     use Queueable;

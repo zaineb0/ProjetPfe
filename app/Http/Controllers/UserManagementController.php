@@ -5,6 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\ManagerAccount;
 use Inertia\Inertia;
 
+/**
+ * Role: Displays and manages specialized user account credentials for synchronization across systems.
+ */
 class UserManagementController extends Controller
 {
     /**

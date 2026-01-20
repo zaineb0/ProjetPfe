@@ -4,6 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Role: Represents an individual message or response within a ticket conversation.
+ */
 class TicketMessage extends Model
 {
     protected $fillable = ['ticket_id', 'user_id', 'message', 'is_internal', 'is_from_email'];

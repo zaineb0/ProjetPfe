@@ -9,6 +9,9 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Carbon\Carbon;
 
+/**
+ * Role: Generates personalized performance Excel reports for individual technicians.
+ */
 class TechnicianReportExport implements WithMultipleSheets
 {
     protected $userId;

@@ -45,7 +45,7 @@ export function UserMenuContent({ user }: UserMenuContentProps) {
                         Settings
                     </Link>
                 </DropdownMenuItem>
-                {(user.role === 'manager' || user.role === 'admin') && (
+                {user.role === 'manager' && (
                     <DropdownMenuItem asChild>
                         <Link
                             className="block w-full"

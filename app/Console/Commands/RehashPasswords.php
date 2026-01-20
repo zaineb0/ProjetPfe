@@ -4,6 +4,9 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 
+/**
+ * Role: Utility command intended for rehashing user passwords (placeholder for maintenance).
+ */
 class RehashPasswords extends Command
 {
     /**

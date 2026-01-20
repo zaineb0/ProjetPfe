@@ -8,6 +8,9 @@ use App\Models\AutomationRule;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
+/**
+ * Role: Manages SLA configurations, business hours, and automated processing rules.
+ */
 class SlaManagementController extends Controller
 {
     public function index()

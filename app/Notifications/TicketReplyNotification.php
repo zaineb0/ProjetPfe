@@ -7,6 +7,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Role: Notifies participants of a ticket conversation when a new public message is posted.
+ */
 class TicketReplyNotification extends Notification
 {
     use Queueable;

@@ -12,6 +12,9 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Role: Manages advanced data exports, including PDF and Excel reports for managers and technicians.
+ */
 class AdvancedExportController extends Controller
 {
     public function exportManagerReportExcel(Request $request)
@@ -51,7 +54,7 @@ class AdvancedExportController extends Controller
                     [
                         'label' => 'Resolved Tickets',
                         'data' => [12, 19, 15, 22],
-                        'borderColor' => '#3B82F6',
+                        'borderColor' => '#f63b3bff',
                         'fill' => false
                     ]
                 ]

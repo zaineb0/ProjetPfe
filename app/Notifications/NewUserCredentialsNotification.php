@@ -7,6 +7,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Role: Delivers automatically generated login credentials to users created through the email import process.
+ */
 class NewUserCredentialsNotification extends Notification
 {
 

@@ -7,6 +7,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Role: Sends a 6-digit verification code to users for email address validation.
+ */
 class VerifyEmailWithCode extends Notification
 {
     use Queueable;

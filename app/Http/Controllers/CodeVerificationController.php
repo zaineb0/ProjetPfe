@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
+/**
+ * Role: Manages the email verification process using 6-digit codes sent to users.
+ */
 class CodeVerificationController extends Controller
 {
     public function verify(Request $request)

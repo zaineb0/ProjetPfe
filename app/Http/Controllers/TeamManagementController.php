@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Role: Handles the overseeing of technician performance, workload distribution, and account status.
+ */
 class TeamManagementController extends Controller
 {
     public function index()
@@ -92,7 +95,7 @@ class TeamManagementController extends Controller
 
     public function toggleStatus(User $user)
     {
-        if (auth()->user()->role !== 'manager' && auth()->user()->role !== 'admin') {
+        if (auth()->user()->role !== 'manager') {
             abort(403);
         }
 

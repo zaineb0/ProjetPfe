@@ -6,6 +6,9 @@ use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
+/**
+ * Role: Coordinates data sharing between the Laravel backend and Inertia.js frontend, including auth and notifications.
+ */
 class HandleInertiaRequests extends Middleware
 {
     /**

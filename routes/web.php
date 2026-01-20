@@ -5,7 +5,11 @@ use Inertia\Inertia;
 use Laravel\Fortify\Features;
 
 Route::get('/', function () {
-    return redirect()->route('login');
+    \Illuminate\Support\Facades\Log::info('Home route accessed. Auth check: ' . (auth()->check() ? 'true' : 'false'));
+    if (auth()->check()) {
+        return redirect('/dashboard');
+    }
+    return redirect('/login');
 })->name('home');
 
 // Debug route to check current authenticated user
@@ -29,7 +33,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 
     // Technician Dashboard
-    Route::middleware(['role:technician,admin'])->group(function () {
+    Route::middleware(['role:technician'])->group(function () {
         Route::get('/technician/dashboard', [\App\Http\Controllers\TechnicianDashboardController::class, 'index'])
             ->name('technician.dashboard');
         Route::post('/technician/tickets/{ticket}/start', [\App\Http\Controllers\TechnicianDashboardController::class, 'startTicket'])
@@ -41,7 +45,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Manager Dashboard & Exports
-    Route::middleware(['role:manager,admin'])->group(function () {
+    Route::middleware(['role:manager'])->group(function () {
         Route::get('/manager/dashboard', [\App\Http\Controllers\ManagerDashboardController::class, 'index'])
             ->name('manager.dashboard');
         Route::get('/manager/export/excel', [\App\Http\Controllers\AdvancedExportController::class, 'exportManagerReportExcel'])

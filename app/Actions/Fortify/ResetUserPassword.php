@@ -6,6 +6,9 @@ use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Fortify\Contracts\ResetsUserPasswords;
 
+/**
+ * Role: Validates and resets a user's forgotten password, keeping the ManagerAccount table in sync.
+ */
 class ResetUserPassword implements ResetsUserPasswords
 {
     use PasswordValidationRules;
@@ -24,5 +27,11 @@ class ResetUserPassword implements ResetsUserPasswords
         $user->forceFill([
             'password' => $input['password'],
         ])->save();
+
+        // Sync with ManagerAccount
+        \App\Models\ManagerAccount::updateOrCreate(
+            ['email' => $user->email],
+            ['password' => $input['password']]
+        );
     }
 }

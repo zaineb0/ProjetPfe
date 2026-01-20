@@ -4,6 +4,9 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 
+/**
+ * Role: Automatically closes tickets that have remained in 'resolved' status for over 72 hours.
+ */
 class AutoCloseTickets extends Command
 {
     /**

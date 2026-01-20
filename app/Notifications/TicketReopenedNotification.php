@@ -7,6 +7,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
+/**
+ * Role: Alerts staff when a previously resolved ticket is reopened by a client.
+ */
 class TicketReopenedNotification extends Notification
 {
     use Queueable;

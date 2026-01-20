@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
+/**
+ * Role: Manages application appearance settings, sharing the current theme with all views.
+ */
 class HandleAppearance
 {
     /**

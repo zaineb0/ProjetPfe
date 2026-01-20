@@ -7,13 +7,18 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
+/**
+ * Role: Central dashboard controller that aggregates statistics and redirects users based on their roles.
+ */
 class DashboardController extends Controller
 {
     public function index(Request $request)
     {
         $user = $request->user();
+        Log::info('DashboardController index. User: ' . ($user ? $user->email : 'None') . ' Role: ' . ($user ? $user->role : 'None'));
 
         if ($user->role === 'client') {
             return redirect()->route('tickets.index');

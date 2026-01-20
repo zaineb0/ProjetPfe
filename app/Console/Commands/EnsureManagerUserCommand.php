@@ -8,6 +8,9 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
+/**
+ * Role: Ensures a manager user exists in the primary users table and syncs credentials to the ManagerAccount table.
+ */
 class EnsureManagerUserCommand extends Command
 {
     /**
@@ -37,7 +40,7 @@ class EnsureManagerUserCommand extends Command
         if (!$user) {
             $this->info("User {$email} not found. Creating...");
             $user = User::create([
-                'name' => 'Manager User', // Default name
+                'name' => 'Manager User',
                 'email' => $email,
                 'password' => Hash::make($password),
                 'role' => 'manager',

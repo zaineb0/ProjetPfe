@@ -7,6 +7,9 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
+/**
+ * Role: Validates user input for profile information updates.
+ */
 class ProfileUpdateRequest extends FormRequest
 {
     /**

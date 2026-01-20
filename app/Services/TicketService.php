@@ -6,6 +6,9 @@ use App\Models\User;
 use App\Models\Ticket;
 use Carbon\Carbon;
 
+/**
+ * Role: Provides core business logic for ticket operations, such as SLA calculations and automated assignment.
+ */
 class TicketService
 {
     /**

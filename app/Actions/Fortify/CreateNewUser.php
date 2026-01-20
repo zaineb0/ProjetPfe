@@ -7,6 +7,9 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
 
+/**
+ * Role: Validates and creates a new user account, ensuring credentials are also stored in the ManagerAccount table.
+ */
 class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules;

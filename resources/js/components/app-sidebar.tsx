@@ -38,7 +38,7 @@ export function AppSidebar() {
     }
 
     // Add role-specific dashboards
-    if (userRole === 'technician' || userRole === 'admin') {
+    if (userRole === 'technician') {
         platformItems.push({
             title: 'Tech Dashboard',
             href: '/technician/dashboard',
@@ -46,7 +46,7 @@ export function AppSidebar() {
         });
     }
 
-    if (userRole === 'manager' || userRole === 'admin') {
+    if (userRole === 'manager') {
         platformItems.push({
             title: 'Manager Dashboard',
             href: '/manager/dashboard',

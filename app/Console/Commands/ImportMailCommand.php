@@ -5,6 +5,9 @@ namespace App\Console\Commands;
 use App\Services\MailboxService;
 use Illuminate\Console\Command;
 
+/**
+ * Role: Orchestrates the fetching of emails from IMAP and their conversion into support tickets via MailboxService.
+ */
 class ImportMailCommand extends Command
 {
     /**

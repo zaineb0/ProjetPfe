@@ -10,6 +10,9 @@ use Inertia\Inertia;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Role: Provides comprehensive dashboard statistics, trends, and alerts specifically for the Manager role.
+ */
 class ManagerDashboardController extends Controller
 {
     public function index(Request $request)

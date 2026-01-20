@@ -26,7 +26,7 @@ interface Props {
 
 export default function TicketShow({ ticket, technicians, categories }: Props) {
     const { auth } = usePage<SharedData>().props;
-    const isManager = ['manager', 'admin'].includes(auth.user.role);
+    const isManager = auth.user.role === 'manager';
 
     const handleUpdate = (type: string, value: any) => {
         router.post(`/tickets/${ticket.id}/${type}`, {

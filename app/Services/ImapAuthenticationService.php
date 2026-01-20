@@ -6,6 +6,9 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Webklex\IMAP\Facades\Client;
 
+/**
+ * Role: Provides authentication logic by verifying user credentials against external IMAP mail servers.
+ */
 class ImapAuthenticationService
 {
     /**

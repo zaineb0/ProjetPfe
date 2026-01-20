@@ -4,6 +4,9 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
+/**
+ * Role: Validates the data submitted when creating a new support ticket.
+ */
 class StoreTicketRequest extends FormRequest
 {
     /**

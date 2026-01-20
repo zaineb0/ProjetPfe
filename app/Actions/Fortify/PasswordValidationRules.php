@@ -4,6 +4,9 @@ namespace App\Actions\Fortify;
 
 use Illuminate\Validation\Rules\Password;
 
+/**
+ * Role: Provides a centralized set of validation rules for passwords to be used across various actions.
+ */
 trait PasswordValidationRules
 {
     /**

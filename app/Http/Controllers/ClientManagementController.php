@@ -8,6 +8,9 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Role: Handles the management and display of client accounts and their associated ticket statistics.
+ */
 class ClientManagementController extends Controller
 {
     public function index()

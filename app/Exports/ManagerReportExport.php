@@ -12,6 +12,9 @@ use Maatwebsite\Excel\Concerns\WithTitle;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Carbon\Carbon;
 
+/**
+ * Role: Handles the generation of multi-sheet Excel reports for management, covering global performance metrics.
+ */
 class ManagerReportExport implements WithMultipleSheets
 {
     protected $period;
