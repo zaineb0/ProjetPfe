@@ -12,6 +12,10 @@ Route::get('/', function () {
     return redirect('/login');
 })->name('home');
 
+Route::get('/home', function () {
+    return redirect('/dashboard');
+});
+
 // Debug route to check current authenticated user
 Route::get('/whoami', function () {
     if (!auth()->check()) {
@@ -29,7 +33,19 @@ Route::get('/whoami', function () {
     ]);
 })->name('whoami');
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::get('/debug-config', function () {
+    return response()->json([
+        'session_domain' => config('session.domain'),
+        'session_driver' => config('session.driver'),
+        'session_secure' => config('session.secure_cookie'),
+        'sanctum_stateful' => config('sanctum.stateful'),
+        'fortify_home' => config('fortify.home'),
+        'route_home' => \App\Providers\RouteServiceProvider::HOME ?? 'Not Defined',
+        'app_url' => config('app.url'),
+    ]);
+});
+
+Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 
     // Technician Dashboard
@@ -64,17 +80,29 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/manager/team/{user}/toggle', [\App\Http\Controllers\TeamManagementController::class, 'toggleStatus'])->name('manager.team.toggle');
 
         // Client Management
-        Route::get('/manager/clients', [\App\Http\Controllers\ClientManagementController::class, 'index'])->name('manager.clients.index');
-        Route::get('/manager/clients/{client}', [\App\Http\Controllers\ClientManagementController::class, 'show'])->name('manager.clients.show');
+        Route::get('/manager/clients', [\App\Http\Controllers\ClientController::class, 'index'])->name('manager.clients.index');
+        Route::get('/manager/clients/create', [\App\Http\Controllers\ClientController::class, 'create'])->name('manager.clients.create');
+        Route::post('/manager/clients', [\App\Http\Controllers\ClientController::class, 'store'])->name('manager.clients.store');
+        Route::get('/manager/clients/{client}', [\App\Http\Controllers\ClientController::class, 'show'])->name('manager.clients.show');
+        Route::get('/manager/clients/{client}/edit', [\App\Http\Controllers\ClientController::class, 'edit'])->name('manager.clients.edit');
+        Route::patch('/manager/clients/{client}', [\App\Http\Controllers\ClientController::class, 'update'])->name('manager.clients.update');
+        Route::delete('/manager/clients/{client}', [\App\Http\Controllers\ClientController::class, 'destroy'])->name('manager.clients.destroy');
+        Route::post('/manager/clients/{client}/toggle', [\App\Http\Controllers\ClientController::class, 'toggleStatus'])->name('manager.clients.toggle');
+        Route::post('/manager/clients/{client}/reset-password', [\App\Http\Controllers\ClientController::class, 'resetPassword'])->name('manager.clients.reset-password');
+
+        // Company Management
+        Route::get('/manager/companies', [\App\Http\Controllers\CompanyController::class, 'index'])->name('manager.companies.index');
+        Route::get('/manager/companies/create', [\App\Http\Controllers\CompanyController::class, 'create'])->name('manager.companies.create');
+        Route::post('/manager/companies', [\App\Http\Controllers\CompanyController::class, 'store'])->name('manager.companies.store');
+        Route::get('/manager/companies/{company}', [\App\Http\Controllers\CompanyController::class, 'show'])->name('manager.companies.show');
+        Route::get('/manager/companies/{company}/edit', [\App\Http\Controllers\CompanyController::class, 'edit'])->name('manager.companies.edit');
+        Route::patch('/manager/companies/{company}', [\App\Http\Controllers\CompanyController::class, 'update'])->name('manager.companies.update');
+        Route::delete('/manager/companies/{company}', [\App\Http\Controllers\CompanyController::class, 'destroy'])->name('manager.companies.destroy');
+        Route::post('/manager/companies/{company}/toggle', [\App\Http\Controllers\CompanyController::class, 'toggleStatus'])->name('manager.companies.toggle');
 
         // User Management (Credentials)
         Route::get('/manager/users', [\App\Http\Controllers\UserManagementController::class, 'index'])->name('manager.users.index');
 
-        // SLA & Automation
-        Route::get('/manager/settings/sla', [\App\Http\Controllers\SlaManagementController::class, 'index'])->name('manager.settings.sla');
-        Route::patch('/manager/settings/sla/{rule}', [\App\Http\Controllers\SlaManagementController::class, 'updateSla'])->name('manager.settings.sla.update');
-        Route::patch('/manager/settings/business-hours/{hour}', [\App\Http\Controllers\SlaManagementController::class, 'updateBusinessHours'])->name('manager.settings.business-hours.update');
-        Route::post('/manager/settings/automation', [\App\Http\Controllers\SlaManagementController::class, 'storeAutomationRule'])->name('manager.settings.automation.store');
     });
 
     Route::resource('tickets', \App\Http\Controllers\TicketPageController::class)

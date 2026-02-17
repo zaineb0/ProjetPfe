@@ -21,6 +21,16 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        // CRITICAL: Self-registration is completely disabled
+        // Only managers can create client accounts through the admin panel
+        throw new \Exception(
+            'Self-registration is disabled. Please contact your system administrator to create an account.'
+        );
+
+        // The code below is intentionally unreachable as a defensive measure
+        // against accidental re-enabling of registration
+
+        /*
         Validator::make($input, [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
@@ -46,5 +56,6 @@ class CreateNewUser implements CreatesNewUsers
         ]);
 
         return $user;
+        */
     }
 }

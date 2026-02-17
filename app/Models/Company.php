@@ -11,7 +11,17 @@ class Company extends Model
 {
     use \Illuminate\Database\Eloquent\Factories\HasFactory;
 
-    protected $fillable = ['name', 'email', 'address', 'phone', 'domain'];
+    protected $fillable = [
+        'name',
+        'email',
+        'address',
+        'phone',
+        'domain',
+        'email_domain',
+        'sla_response_time',
+        'sla_resolution_time',
+        'is_active',
+    ];
 
     public function users()
     {

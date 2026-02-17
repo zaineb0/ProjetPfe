@@ -46,7 +46,7 @@ class TicketReplyNotification extends Notification
         return (new MailMessage)
             ->subject("Nouvelle réponse sur le ticket #{$this->ticket->ticket_number}")
             ->line("{$this->ticketMessage->user->name} a répondu à votre ticket.")
-            ->line("\"" . str($this->ticketMessage->message)->limit(100) . "\"")
+            ->line("\"" . $this->ticketMessage->message . "\"")
             ->action('Voir le ticket', $url)
             ->line('Merci d\'utiliser notre plateforme de support.');
     }

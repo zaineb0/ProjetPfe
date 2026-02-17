@@ -1,0 +1,51 @@
+graph LR
+    subgraph Actors
+        C[Client]
+        T[Technician]
+        M[Manager]
+        S[System Timer]
+    end
+
+    subgraph "Access & Security"
+        UC1((Login with MFA))
+        UC2((Verify Email via Code))
+        UC3((Reset Password))
+    end
+
+    subgraph "Ticketing & SLA"
+        UC4((Submit Request with Attachments))
+        UC5((Post Internal Note))
+        UC6((Monitor SLA Violations))
+        UC7((Auto-assign Ticket))
+        UC8((Escalate Repeatedly Reopened))
+        UC9((Confirm Resolution))
+    end
+
+    subgraph "Administrative"
+        UC10((Configure SLA Rules))
+        UC11((Manage Operational Hours))
+        UC12((Define Automation Triggers))
+        UC13((Synchronize Manager Credentials))
+        UC14((Bulk Export Reports))
+    end
+
+    C --- UC1
+    C --- UC2
+    C --- UC4
+    C --- UC9
+    UC1 -.->|include| UC2
+
+    T --- UC1
+    T --- UC5
+    T --- UC7
+    UC7 --- S
+
+    M --- UC10
+    M --- UC11
+    M --- UC12
+    M --- UC13
+    M --- UC14
+    M -.->|inherits| T
+
+    S --- UC6
+    S --- UC8

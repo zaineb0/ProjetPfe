@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    actor Client
+    participant V as VerificationController
+    participant U as User (Model)
+    participant E as Mailer (VerifyEmailWithCode)
+
+    Client->>V: Request Verification
+    V->>U: generateVerificationCode()
+    U->>U: Store 6-digit code & expiry (30m)
+    U-->>V: Code Prepared
+    V->>E: Send Notification with Code
+    E-->>Client: Receive Email
+    
+    Client->>V: POST /verify-code (input_code)
+    V->>U: Compare input_code == stored_code
+    alt Code Matches & Not Expired
+        V->>U: Update email_verified_at
+        V-->>Client: Session Verified (Success)
+    else Code Invalid
+        V-->>Client: Error: Invalid or Expired Code
+    end

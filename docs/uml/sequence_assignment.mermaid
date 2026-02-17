@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor Client
+    participant TC as TicketPageController
+    participant U as User (Technician Query)
+    participant T as Ticket (Model)
+    participant N as Notification System
+
+    Client->>TC: POST /tickets (store)
+    TC->>TC: Validate Schema & SLA Rules
+    
+    rect rgb(240, 240, 240)
+    Note over TC, U: Round-Robin Logic
+    TC->>U: Query Technicians withCount('assignedTickets')
+    U->>U: Sort by assigned_tickets_count (ASC)
+    U-->>TC: Return Technician with least load
+    end
+
+    TC->>T: create(subject, assigned_to = Tech.id, status = 'in_progress')
+    T-->>TC: Ticket Object Created
+    
+    TC->>N: NewTicketNotification(Ticket)
+    N-->>TC: Dispatched to Technician
+    TC-->>Client: Success Redirect

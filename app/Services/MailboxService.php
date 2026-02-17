@@ -74,6 +74,7 @@ class MailboxService
 
     /**
      * Convert a single email message to a Ticket or TicketMessage.
+     * Only processes emails from users with existing accounts.
      */
     protected function convertEmailToTicket($message)
     {
@@ -94,8 +95,13 @@ class MailboxService
         $htmlBody = $message->getHTMLBody();
         $body = $textBody ?: ($htmlBody ? strip_tags($htmlBody) : 'No Content');
 
-        // 1. Identify User & Company
-        [$user, $isNewUnknown] = $this->findOrCreateUser($email, $name);
+        // 1. Find existing user - NO automatic account creation
+        [$user, $isUnknown] = $this->findExistingUser($email, $name);
+
+        // If user doesn't exist, skip this email (already logged in findExistingUser)
+        if (!$user) {
+            return;
+        }
 
         // 2. Check if this is a reply to an existing ticket
         $ticketNumber = $this->extractTicketNumber($subject);
@@ -104,52 +110,45 @@ class MailboxService
             $this->addMessageToTicket($ticket, $user, $body, $message);
         } else {
             // Create New Ticket
-            $this->createNewTicket($user, $subject, $body, $message, $isNewUnknown);
+            $this->createNewTicket($user, $subject, $body, $message, $isUnknown);
         }
     }
 
-    protected function findOrCreateUser(string $email, string $name): array
+    /**
+     * Find an existing user by email. Does NOT create new accounts.
+     * Only existing clients with accounts can create tickets.
+     *
+     * @return array [User|null, bool $isUnknown]
+     */
+    protected function findExistingUser(string $email, string $name): array
     {
         $user = User::where('email', strtolower($email))->first();
-        $isNewUnknown = false;
 
         if (!$user) {
-            // Check domain for company association
-            $domain = substr(strrchr($email, "@"), 1);
-            $company = Company::where('email_domain', $domain)->first();
-
-            // Generate random password for email-created users
-            $randomPassword = Str::random(8);
-
-            $user = User::create([
+            // Do NOT create a new user - only existing accounts can interact
+            Log::warning("EMAIL IMPORT IGNORED: No account found for sender", [
+                'email' => $email,
                 'name' => $name,
-                'email' => $email,
-                'password' => bcrypt($randomPassword),
-                'company_id' => $company?->id,
-                'role' => 'client',
+                'action' => 'SKIPPED',
             ]);
-
-            // Log credentials for manager in plain text
-            \App\Models\ManagerAccount::create([
-                'email' => $email,
-                'password' => $randomPassword,
-            ]);
-
-            // Notify the new user with their credentials
-            try {
-                $user->notify(new \App\Notifications\NewUserCredentialsNotification($randomPassword));
-            } catch (\Exception $e) {
-                Log::error("Failed to send welcome email to $email: " . $e->getMessage());
-            }
-
-            if (!$company) {
-                $isNewUnknown = true;
-            }
-        } elseif (!$user->company_id) {
-            $isNewUnknown = true;
+            return [null, true];
         }
 
-        return [$user, $isNewUnknown];
+        // Check if user is active
+        if (isset($user->is_active) && !$user->is_active) {
+            Log::warning("EMAIL IMPORT IGNORED: Account is inactive", [
+                'email' => $email,
+                'user_id' => $user->id,
+            ]);
+            return [null, false];
+        }
+
+        // Allow all registered roles (Manager, Technician, Client) to create/reply via email
+        // Logic: If they have an account, they are trusted to interact with the ticket system.
+
+        $isUnknownCompany = !$user->company_id;
+
+        return [$user, $isUnknownCompany];
     }
 
     protected function extractTicketNumber(string $subject): ?string
@@ -181,11 +180,15 @@ class MailboxService
 
         $ticketStatus = $technician ? 'in_progress' : 'open';
 
+        // Fallback category logic: Use 'Support Technique' or the first available category
+        $category = \App\Models\Category::where('name', 'Support Technique')->first()
+            ?? \App\Models\Category::first();
+
         $ticket = Ticket::create([
             'ticket_number' => $this->generateTicketNumber(),
             'user_id' => $user->id,
             'company_id' => $user->company_id,
-            'category_id' => 1, // Default category
+            'category_id' => $category?->id ?? 1,
             'status' => $ticketStatus,
             'priority' => $priority,
             'subject' => $subject,

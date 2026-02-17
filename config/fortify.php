@@ -144,7 +144,8 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Registration disabled - only managers can create client accounts
+        // Features::registration(),
         Features::resetPasswords(),
         Features::emailVerification(),
         // Features::twoFactorAuthentication([

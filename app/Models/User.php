@@ -8,7 +8,6 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 
 /**
@@ -17,7 +16,7 @@ use Laravel\Sanctum\HasApiTokens;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasApiTokens, HasFactory, Notifiable, TwoFactorAuthenticatable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -44,8 +43,6 @@ class User extends Authenticatable implements MustVerifyEmail
      */
     protected $hidden = [
         'password',
-        'two_factor_secret',
-        'two_factor_recovery_codes',
         'remember_token',
         'verification_code',
     ];
@@ -60,7 +57,6 @@ class User extends Authenticatable implements MustVerifyEmail
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
-            'two_factor_confirmed_at' => 'datetime',
             'is_active' => 'boolean',
             'verification_code_expires_at' => 'datetime',
         ];
@@ -74,6 +70,14 @@ class User extends Authenticatable implements MustVerifyEmail
     public function assignedTickets()
     {
         return $this->hasMany(Ticket::class, 'assigned_to');
+    }
+
+    /**
+     * Tickets created by the user (as a client).
+     */
+    public function tickets()
+    {
+        return $this->hasMany(Ticket::class, 'user_id');
     }
 
     /**
@@ -111,21 +115,6 @@ class User extends Authenticatable implements MustVerifyEmail
     }
 
     /**
-     * Determine if two-factor authentication is enabled for the user.
-     *
-     * @return bool
-     */
-    public function hasEnabledTwoFactorAuthentication()
-    {
-        if (strtolower($this->role) === 'manager') {
-            return false;
-        }
-
-        return !is_null($this->two_factor_secret) &&
-            !is_null($this->two_factor_confirmed_at);
-    }
-
-    /**
      * Relationship to ManagerAccount
      */
     public function managerAccount()
@@ -139,6 +128,20 @@ class User extends Authenticatable implements MustVerifyEmail
     protected static function boot()
     {
         parent::boot();
+
+        // Validate that clients must have a company_id before creation
+        static::creating(function ($user) {
+            if (strtolower($user->role) === 'client' && !$user->company_id) {
+                throw new \InvalidArgumentException('Client users must be associated with a company. Please assign a company_id.');
+            }
+        });
+
+        // Validate on update as well
+        static::updating(function ($user) {
+            if (strtolower($user->role) === 'client' && !$user->company_id) {
+                throw new \InvalidArgumentException('Client users must be associated with a company. Cannot remove company_id from a client.');
+            }
+        });
 
         // When a user is deleted, also delete their manager account
         static::deleting(function ($user) {

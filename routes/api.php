@@ -22,12 +22,12 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // Tickets
-    Route::apiResource('tickets', TicketController::class);
+    Route::apiResource('tickets', TicketController::class)->names('api.tickets');
     Route::post('tickets/{ticket}/messages', [TicketController::class, 'addMessage']);
     Route::patch('tickets/{ticket}/status', [TicketController::class, 'updateStatus']);
 
     // Companies
-    Route::apiResource('companies', CompanyController::class);
+    Route::apiResource('companies', CompanyController::class)->names('api.companies');
 
     // Categories
     Route::get('categories', [CategoryController::class, 'index']);

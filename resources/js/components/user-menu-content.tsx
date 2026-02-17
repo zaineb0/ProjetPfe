@@ -45,20 +45,6 @@ export function UserMenuContent({ user }: UserMenuContentProps) {
                         Settings
                     </Link>
                 </DropdownMenuItem>
-                {user.role === 'manager' && (
-                    <DropdownMenuItem asChild>
-                        <Link
-                            className="block w-full"
-                            href="/manager/settings/sla"
-                            as="button"
-                            prefetch
-                            onClick={cleanup}
-                        >
-                            <Settings className="mr-2" />
-                            SLA & Automation
-                        </Link>
-                    </DropdownMenuItem>
-                )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={handleLogout} className="cursor-pointer text-red-600 focus:text-red-600 dark:text-red-400 dark:focus:text-red-400">

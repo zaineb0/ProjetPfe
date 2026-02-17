@@ -21,7 +21,15 @@ export default defineConfig({
             formVariants: true,
         }),
     ],
+    resolve: {
+        alias: {
+            '@': '/resources/js',
+        },
+    },
     esbuild: {
         jsx: 'automatic',
+    },
+    server: {
+        host: '127.0.0.1',
     },
 });

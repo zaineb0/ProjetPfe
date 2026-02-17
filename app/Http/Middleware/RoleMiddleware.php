@@ -25,11 +25,28 @@ class RoleMiddleware
         }
 
         $user = auth()->user();
-        Log::info('RoleMiddleware: User ' . $user->email . ' role: ' . $user->role . '. Required roles: ' . implode(',', $roles));
+        $url = $request->fullUrl();
+        $referer = $request->header('referer', 'N/A');
+
+        Log::info('RoleMiddleware: Access Check', [
+            'user' => $user->email,
+            'role' => $user->role,
+            'required_roles' => $roles,
+            'url' => $url,
+            'referer' => $referer,
+            'ip' => $request->ip()
+        ]);
 
         if (in_array($user->role, $roles)) {
             return $next($request);
         }
+
+        Log::warning('RoleMiddleware: Unauthorized Access Attempt', [
+            'user' => $user->email,
+            'role' => $user->role,
+            'target_url' => $url,
+            'referer' => $referer
+        ]);
 
         abort(403, 'Unauthorized action.');
     }

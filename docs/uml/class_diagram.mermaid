@@ -1,0 +1,152 @@
+classDiagram
+    class User {
+        +bigInt id
+        +string name
+        +string email
+        +string role
+        +bigInt company_id
+        +string phone
+        +string avatar
+        +boolean is_active
+        +string verification_code
+        +datetime verification_code_expires_at
+        #casts() array
+        +company() BelongsTo
+        +assignedTickets() HasMany
+        +tickets() HasMany
+        +hasVerifiedEmail() bool
+        +sendEmailVerificationNotification() void
+        +hasEnabledTwoFactorAuthentication() bool
+        +managerAccount() HasOne
+        #boot() void
+    }
+
+    class Company {
+        +bigInt id
+        +string name
+        +string email
+        +string address
+        +string phone
+        +string domain
+        +string email_domain
+        +integer sla_response_time
+        +integer sla_resolution_time
+        +boolean is_active
+        +users() HasMany
+        +tickets() HasMany
+    }
+
+    class Ticket {
+        +bigInt id
+        +string ticket_number
+        +bigInt user_id
+        +bigInt assigned_to
+        +bigInt company_id
+        +bigInt category_id
+        +string status
+        +string priority
+        +string subject
+        +text description
+        +string country
+        +string email_message_id
+        +datetime resolved_at
+        +datetime closed_at
+        +datetime response_due_at
+        +datetime resolution_due_at
+        +datetime first_responded_at
+        +integer reopen_count
+        +string sla_status
+        +company() BelongsTo
+        +user() BelongsTo
+        +creator() BelongsTo
+        +assignedTo() BelongsTo
+        +category() BelongsTo
+        +messages() HasMany
+        +attachments() MorphMany
+    }
+
+    class TicketMessage {
+        +bigInt id
+        +bigInt ticket_id
+        +bigInt user_id
+        +text message
+        +boolean is_internal
+        +boolean is_from_email
+        +ticket() BelongsTo
+        +user() BelongsTo
+        +attachments() MorphMany
+    }
+
+    class Attachment {
+        +bigInt id
+        +string attachable_type
+        +bigInt attachable_id
+        +string filename
+        +string original_filename
+        +string path
+        +string mime_type
+        +integer size
+        +bigInt uploaded_by
+        +attachable() MorphTo
+    }
+
+    class AutomationRule {
+        +bigInt id
+        +string name
+        +string trigger
+        +json conditions
+        +json actions
+        +boolean is_active
+    }
+
+    class SlaRule {
+        +bigInt id
+        +string priority
+        +integer response_time_hours
+        +integer resolution_time_hours
+    }
+
+    class BusinessHour {
+        +bigInt id
+        +string day
+        +time open_at
+        +time close_at
+        +boolean is_closed
+    }
+
+    class Category {
+        +bigInt id
+        +string name
+        +string color
+    }
+
+    class ManagerAccount {
+        +bigInt id
+        +string email
+        +string password
+        +user() BelongsTo
+    }
+
+    class TicketActivity {
+        +bigInt id
+        +bigInt ticket_id
+        +bigInt user_id
+        +string activity_type
+        +json properties
+        +ticket() BelongsTo
+        +user() BelongsTo
+    }
+
+    %% Relationships
+    Company "1" *-- "0..*" User : employs
+    Company "1" *-- "0..*" Ticket : associated_with
+    User "1" -- "0..*" Ticket : creates
+    User "1" -- "0..*" Ticket : assigned_to (Technician)
+    Ticket "1" *-- "0..*" TicketMessage : contains
+    Ticket "1" -- "0..*" TicketActivity : logs
+    User "1" -- "0..*" TicketMessage : authors
+    TicketMessage "1" -- "0..*" Attachment : has (morph)
+    Ticket "1" -- "0..*" Attachment : has (morph)
+    User "1" -- "0..1" ManagerAccount : syncs_credentials
+    Ticket "*" -- "1" Category : classified_as
+    Ticket "*" -- "1" SlaRule : follows

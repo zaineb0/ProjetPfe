@@ -19,8 +19,8 @@ class TicketPageController extends Controller
 {
     public function index(Request $request)
     {
+        Log::info('TicketPageController@index hit', ['user' => $request->user()->email]);
         $user = $request->user();
-        Log::info('TicketPageController index reached. User: ' . $user->email);
         $query = Ticket::with(['creator', 'category', 'company', 'assignedTo']);
 
         // Role based filtering
@@ -105,60 +105,72 @@ class TicketPageController extends Controller
 
     public function store(StoreTicketRequest $request)
     {
+        Log::info('TicketPageController@store hit', ['data' => $request->all()]);
+
         if ($request->user()->role !== 'client') {
+            Log::warning('Unauthorized ticket creation attempt', ['user_id' => $request->user()->id, 'role' => $request->user()->role]);
             abort(403, 'Unauthorized action.');
         }
 
-        $validated = $request->validated();
-        // Reuse Api Controller logic or duplicate? 
-        // For simplicity and decoupling, I'll duplicate the validation/creation or redirect to API. 
-        // Standard Laravel apps usually put logic in Service or Model. 
-        // I will copy the logic here for now to avoid complexity of internal API calls.
+        try {
+            $validated = $request->validated();
 
+            $priority = $validated['priority'];
+            $slaRule = \App\Models\SlaRule::where('priority', $priority)->first();
 
-        $priority = $validated['priority'];
-        $slaRule = \App\Models\SlaRule::where('priority', $priority)->first();
+            $responseDue = $slaRule ? now()->addHours($slaRule->response_time_hours) : now()->addHours(24);
+            $resolutionDue = $slaRule ? now()->addHours($slaRule->resolution_time_hours) : now()->addHours(72);
 
-        $responseDue = $slaRule ? now()->addHours($slaRule->response_time_hours) : now()->addHours(24);
-        $resolutionDue = $slaRule ? now()->addHours($slaRule->resolution_time_hours) : now()->addHours(72);
+            // Auto-assign to technician with least active tickets (round-robin)
+            /** @var \App\Models\User $technician */
+            $technician = User::where('role', 'technician')
+                ->withCount([
+                    'assignedTickets' => function ($query) {
+                        $query->whereNotIn('status', ['resolved', 'closed']);
+                    }
+                ])
+                ->orderBy('assigned_tickets_count', 'asc')
+                ->first();
 
-        // Auto-assign to technician with least active tickets (round-robin)
-        $technician = User::where('role', 'technician')
-            ->withCount([
-                'assignedTickets' => function ($query) {
-                    $query->whereNotIn('status', ['resolved', 'closed']);
+            $ticket = Ticket::create([
+                'ticket_number' => $this->generateTicketNumber(),
+                'user_id' => $request->user()->id,
+                'company_id' => $request->user()->company_id,
+                'category_id' => $validated['category_id'],
+                'priority' => $priority,
+                'status' => $technician ? 'in_progress' : 'open',
+                'assigned_to' => $technician?->id,
+                'subject' => $validated['subject'],
+                'description' => $validated['description'],
+                'country' => $validated['country'] ?? null,
+                'response_due_at' => $responseDue,
+                'resolution_due_at' => $resolutionDue,
+            ]);
+
+            Log::info('Ticket created successfully', ['ticket_id' => $ticket->id]);
+
+            // Notify assigned technician if exists, otherwise notify all technicians
+            try {
+                if ($technician) {
+                    $technician->notify(new NewTicketNotification($ticket));
+                } else {
+                    $technicians = User::where('role', 'technician')->get();
+                    foreach ($technicians as $tech) {
+                        /** @var \App\Models\User $tech */
+                        $tech->notify(new NewTicketNotification($ticket));
+                    }
                 }
-            ])
-            ->orderBy('assigned_tickets_count', 'asc')
-            ->first();
-
-        $ticket = Ticket::create([
-            'ticket_number' => $this->generateTicketNumber(),
-            'user_id' => $request->user()->id,
-            'company_id' => $request->user()->company_id,
-            'category_id' => $validated['category_id'],
-            'priority' => $priority,
-            'status' => $technician ? 'in_progress' : 'open',
-            'assigned_to' => $technician?->id,
-            'subject' => $validated['subject'],
-            'description' => $validated['description'],
-            'country' => $validated['country'] ?? null,
-            'response_due_at' => $responseDue,
-            'resolution_due_at' => $resolutionDue,
-        ]);
-
-        // Notify assigned technician if exists, otherwise notify all technicians
-        if ($technician) {
-            $technician->notify(new NewTicketNotification($ticket));
-        } else {
-            $technicians = User::where('role', 'technician')->get();
-            foreach ($technicians as $tech) {
-                $tech->notify(new NewTicketNotification($ticket));
+            } catch (\Exception $e) {
+                Log::error('Failed to send ticket notifications', ['error' => $e->getMessage()]);
+                // We keep going so the ticket is still created
             }
-        }
 
-        return redirect()->route('tickets.index')
-            ->with('success', 'Ticket created successfully.');
+            return redirect('/tickets')
+                ->with('success', 'Ticket created successfully.');
+        } catch (\Exception $e) {
+            Log::error('Ticket creation failed', ['error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]);
+            return back()->withErrors(['error' => 'Une erreur est survenue lors de la création du ticket: ' . $e->getMessage()])->withInput();
+        }
     }
 
     public function destroy(Ticket $ticket)
@@ -357,7 +369,9 @@ class TicketPageController extends Controller
 
         // Notify Technician
         if ($ticket->assignedTo) {
-            $ticket->assignedTo->notify(new \App\Notifications\TicketReopenedNotification($ticket));
+            /** @var \App\Models\User $assignedTo */
+            $assignedTo = $ticket->assignedTo;
+            $assignedTo->notify(new \App\Notifications\TicketReopenedNotification($ticket));
         }
 
         // Check for Manager Escalation (Count > 3)
@@ -365,6 +379,7 @@ class TicketPageController extends Controller
             // Notify all managers? Or specific? For now all managers.
             $managers = User::where('role', 'manager')->get();
             foreach ($managers as $manager) {
+                /** @var \App\Models\User $manager */
                 $manager->notify(new \App\Notifications\TicketReopenedNotification($ticket));
             }
         }

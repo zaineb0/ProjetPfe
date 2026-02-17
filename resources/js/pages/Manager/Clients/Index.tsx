@@ -1,6 +1,6 @@
 import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
-import { Briefcase, FileText, Clock, AlertTriangle } from 'lucide-react';
+import { Briefcase, FileText, Clock, AlertTriangle, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface Client {
@@ -27,9 +27,17 @@ export default function ClientsIndex({ clients }: ClientsIndexProps) {
             <Head title="Client Management" />
 
             <div className="p-6 space-y-6">
-                <div>
-                    <h1 className="text-2xl font-bold">Client Management</h1>
-                    <p className="text-muted-foreground">Overview of client satisfaction and ticket volume.</p>
+                <div className="flex justify-between items-center">
+                    <div>
+                        <h1 className="text-2xl font-bold">Client Management</h1>
+                        <p className="text-muted-foreground">Overview of client satisfaction and ticket volume.</p>
+                    </div>
+                    <Link href="/manager/clients/create">
+                        <Button className="flex items-center gap-2">
+                            <PlusCircle className="w-4 h-4" />
+                            Add Client
+                        </Button>
+                    </Link>
                 </div>
 
                 <div className="bg-white dark:bg-gray-800 border dark:border-gray-700 rounded-xl shadow-sm overflow-hidden">

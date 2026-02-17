@@ -32,12 +32,16 @@ class TestEmailImport extends Command
 
         $reflection = new \ReflectionClass($mailboxService);
 
-        // 1. Find or create user
-        $findOrCreateUser = $reflection->getMethod('findOrCreateUser');
-        $findOrCreateUser->setAccessible(true);
+        // 1. Find existing user
+        $findExistingUser = $reflection->getMethod('findExistingUser');
+        $findExistingUser->setAccessible(true);
         try {
-            [$user, $isNewUnknown] = $findOrCreateUser->invoke($mailboxService, $email, $name);
-            $this->info("User identified: {$user->name} (ID: {$user->id}, Is Unknown: " . ($isNewUnknown ? 'Yes' : 'No') . ")");
+            [$user, $isNewUnknown] = $findExistingUser->invoke($mailboxService, $email, $name);
+            if (!$user) {
+                $this->error("No account found for email: $email. Ticket creation will be skipped.");
+                return;
+            }
+            $this->info("User identified: {$user->name} (ID: {$user->id}, Is Unknown Company: " . ($isNewUnknown ? 'Yes' : 'No') . ")");
         } catch (\Exception $e) {
             $this->error("Error in findOrCreateUser: " . $e->getMessage());
             $this->error($e->getTraceAsString());
@@ -75,6 +79,7 @@ class TestEmailImport extends Command
         if ($ticket) {
             $this->info("Ticket created successfully: {$ticket->ticket_number}");
             $this->line("Status: {$ticket->status}");
+            $this->line("Category: " . ($ticket->category?->name ?? 'N/A'));
             $this->line("Assigned To: " . ($ticket->assignedTo?->name ?? 'Unassigned'));
         } else {
             $this->error("Failed to create ticket.");

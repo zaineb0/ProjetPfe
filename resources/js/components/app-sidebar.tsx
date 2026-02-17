@@ -14,7 +14,7 @@ import { dashboard } from '@/routes';
 import { resolveUrl } from '@/lib/utils';
 import { NavGroup, SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Folder, LayoutGrid, LayoutDashboard, ShieldCheck, Users, Briefcase, Settings } from 'lucide-react';
+import { Folder, LayoutGrid, LayoutDashboard, ShieldCheck, Users, Briefcase, Settings, Building } from 'lucide-react';
 import AppLogo from './app-logo';
 
 export function AppSidebar() {
@@ -28,8 +28,8 @@ export function AppSidebar() {
     // Main Platform Group
     const platformItems = [];
 
-    // Only add Dashboard if NOT a client
-    if (!isClient) {
+    // Only add Dashboard if NOT a client and NOT a manager (manager has Manager Dashboard)
+    if (!isClient && userRole !== 'manager') {
         platformItems.push({
             title: 'Dashboard',
             href: dashboard(),
@@ -53,14 +53,14 @@ export function AppSidebar() {
             icon: ShieldCheck,
         });
         platformItems.push({
+            title: 'Company Management',
+            href: '/manager/companies',
+            icon: Building,
+        });
+        platformItems.push({
             title: 'Team Management',
             href: '/manager/team',
             icon: Users,
-        });
-        platformItems.push({
-            title: 'Clients',
-            href: '/manager/clients',
-            icon: Briefcase,
         });
         platformItems.push({
             title: 'User Management',
@@ -70,11 +70,13 @@ export function AppSidebar() {
     }
 
     // Common items
-    platformItems.push({
-        title: 'Tickets',
-        href: '/tickets',
-        icon: Folder,
-    });
+    if (userRole !== 'manager') {
+        platformItems.push({
+            title: 'Tickets',
+            href: '/tickets',
+            icon: Folder,
+        });
+    }
 
     navGroups.push({
         title: 'Platform',

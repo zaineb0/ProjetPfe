@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Head, Form, Link } from '@inertiajs/react';
 import InputError from '@/components/input-error';
 import { store } from '@/routes/login';
-import { register } from '@/routes';
+// import { register } from '@/routes';
 import { request } from '@/routes/password';
 import { FaEye, FaEyeSlash } from 'react-icons/fa6';
 import Image from '@/assets/image.png';
@@ -118,11 +118,13 @@ export default function Login({ status, canResetPassword, canRegister }: LoginPr
                         </Form>
                     </div>
 
+                    {/* Registration is disabled
                     {canRegister && (
                         <p className="auth-bottom-p">
                             Don't have an account? <Link href={register().url}>Create Account</Link>
                         </p>
                     )}
+                    */}
                 </div>
             </div>
         </div>

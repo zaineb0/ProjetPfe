@@ -42,8 +42,19 @@ class TicketController extends Controller
      */
     public function store(StoreTicketRequest $request)
     {
-        if ($request->user()->role === 'technician') {
+        $user = $request->user();
+
+        // Block technicians from creating tickets
+        if ($user->role === 'technician') {
             return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
+        // Enforce that clients MUST have a company_id
+        if (strtolower($user->role) === 'client' && !$user->company_id) {
+            return response()->json([
+                'message' => 'Client must be associated with a company to create tickets.',
+                'error' => 'MISSING_COMPANY_ASSOCIATION'
+            ], 403);
         }
 
         $validated = $request->validated();
@@ -55,8 +66,8 @@ class TicketController extends Controller
         try {
             $ticket = Ticket::create([
                 'ticket_number' => $this->generateTicketNumber(),
-                'user_id' => $request->user()->id,
-                'company_id' => $request->user()->company_id, // Assuming user is linked to company
+                'user_id' => $user->id,
+                'company_id' => $user->company_id, // Use authenticated user's company
                 'category_id' => $validated['category_id'],
                 'priority' => $validated['priority'],
                 'status' => 'open',
@@ -75,6 +86,7 @@ class TicketController extends Controller
                 // Fallback: Notify all technicians if no one assigned (shouldn't happen with logic but good safety)
                 $technicians = User::where('role', 'technician')->get();
                 foreach ($technicians as $technician) {
+                    /** @var \App\Models\User $technician */
                     $technician->notify(new NewTicketNotification($ticket));
                 }
             }
