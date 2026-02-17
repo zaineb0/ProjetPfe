@@ -8,7 +8,7 @@ HelpDesk UltraSoft is designed to streamline customer support and IT service man
 
 ### Key Features
 
-*   **⚡ Modern Stack:** Built with the latest Laravel 12, React 19, and Inertia 2.0.
+*   **⚡ Modern Stack:** Built with the latest Laravel 12, React 19, and Inertia 2.0 (Modern Monolith Architecture).
 
 *   **📧 Email Integration:** Automatically converts incoming emails (via IMAP) into support tickets.
     *   Creates accounts for new users automatically.
@@ -29,11 +29,26 @@ HelpDesk UltraSoft is designed to streamline customer support and IT service man
 
 ## 🛠️ Technology Stack
 
-*   **Backend:** PHP 8.2+, Laravel 12
-*   **Frontend:** React 19, Inertia.js 2.0
-*   **Styling:** Tailwind CSS 4.0, Shadcn/ui (Radix Primitives)
-*   **Database:** MySQL
-*   **Email:** Webklex Laravel IMAP (for fetching emails)
+### Backend
+*   **Framework:** Laravel 12.0 (PHP 8.2+)
+*   **Authentication:** Laravel Fortify (Headless) & Sanctum (API)
+*   **Authorization:** Spatie Laravel Permission (RBAC)
+*   **Email Processing:** Webklex Laravel IMAP
+*   **Architecture:** Service Layer Pattern, Job Queues, Event-Driven Notifications
+
+### Frontend
+*   **Core:** React 19, Inertia.js 2.0
+*   **Styling:** Tailwind CSS 4.0, Shadcn/ui (Radix Primitives & Headless UI)
+*   **Icons:** Lucide React
+*   **Visualization:** Chart.js (react-chartjs-2)
+*   **Notifications:** React Hot Toast
+*   **Utils:** Date-fns, clsx, tailwind-merge
+
+### Tools & DevOps
+*   **Build:** Vite 7.0
+*   **Environment:** Laravel Sail (Docker)
+*   **Testing:** Pest PHP
+*   **Reporting:** Barryvdh DOMPDF, Maatwebsite Excel
 
 ---
 
